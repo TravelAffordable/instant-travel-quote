@@ -14,7 +14,8 @@ export interface InlineHotelQuoteProps {
   guestsLabel: string;
   mealLabel?: string;
   total: number;
-  perPerson: number;
+  /** Only pass this for adults-only groups. With any child, show the group total only. */
+  perPerson?: number;
   inclusions: string[];
   selected?: boolean;
   onRequestQuote: () => void;
@@ -102,7 +103,9 @@ export function InlineHotelQuote({
                 <span className="font-display text-3xl font-bold text-primary">{rand(total)}</span>{' '}
                 <span className="text-sm text-muted-foreground">total</span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">{rand(perPerson)} per person</p>
+              {perPerson !== undefined && (
+                <p className="mt-1 text-sm text-muted-foreground">{rand(perPerson)} per person</p>
+              )}
             </div>
 
             <Button size="lg" className="mt-4 w-full whitespace-normal leading-snug" onClick={onRequestQuote}>
