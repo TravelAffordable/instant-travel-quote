@@ -108,6 +108,10 @@ export function TripSearchForm() {
     }
     setError('');
     saveTripDetails({ checkIn: toDateString(checkIn), checkOut: toDateString(checkOut), adults, childAges });
+    // Bring the results into view once they have rendered, so the guest is not left on the form.
+    window.setTimeout(() => {
+      document.getElementById('trip-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
   };
 
   const clear = () => {
@@ -116,7 +120,7 @@ export function TripSearchForm() {
   };
 
   return (
-    <section className="container mx-auto px-4 pt-8">
+    <section id="trip-search" className="container mx-auto scroll-mt-20 px-4 pt-8">
       <form
         onSubmit={submit}
         className="rounded-3xl border border-border/60 bg-card/95 p-5 shadow-lg md:p-6"
