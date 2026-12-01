@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, useNavigationType, Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -8,7 +8,7 @@ import { DestinationImageMenu } from '@/components/DestinationImageMenu';
 import { PackageCard } from '@/components/cards/PackageCard';
 import { TripSearchForm } from '@/components/TripSearchForm';
 import { getCheapestGroupPrice, stayNights } from '@/lib/groupPricing';
-import { isTripComplete, tripToSearchParams, useTripDetails } from '@/lib/tripDetails';
+import { fromDateString, isTripComplete, tripToSearchParams, useTripDetails } from '@/lib/tripDetails';
 
 
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,17 @@ const DestinationPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const data = slug ? getDestinationPage(slug) : undefined;
+  const navigationType = useNavigationType();
+
+  // When a guest picks a destination inside the site, bring the search form into view
+  // so they can see there is a form to fill in. Direct visits (for example from Google) are left alone.
+  useEffect(() => {
+    if (navigationType !== 'PUSH') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('trip-search')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [slug, navigationType]);
 
   const [requestPkg, setRequestPkg] = useState<TravelPackage | null>(null);
   const [checkIn, setCheckIn] = useState<Date | undefined>();
@@ -218,9 +229,24 @@ const DestinationPage = () => {
                 <div id="holiday-price" className="scroll-mt-24" />
               </>
             )}
-            <h2 className="font-display text-3xl font-bold text-navy mb-2">
+            <h2 id="trip-results" className="font-display text-3xl font-bold text-navy mb-2 scroll-mt-20">
               {data.name} Packages
             </h2>
+            {tripReady && (() => {
+              const ci = fromDateString(trip.checkIn);
+              const co = fromDateString(trip.checkOut);
+              const shown = pkgs.filter(
+                (p) => getCheapestGroupPrice(p, data.destinationId, trip)?.status !== 'unavailable',
+              ).length;
+              return (
+                <p className="mb-4 text-sm font-semibold text-primary">
+                  {shown} package{shown === 1 ? '' : 's'}
+                  {ci && co ? ` for ${format(ci, 'd MMM')} to ${format(co, 'd MMM')}` : ''}, {trip.adults} adult
+                  {trip.adults === 1 ? '' : 's'}
+                  {childCount ? `, ${childCount} child${childCount === 1 ? '' : 'ren'}` : ''}
+                </p>
+              );
+            })()}
             <p className="text-navy/80 mb-8">
               All available packages for {data.name}. Click any package to get an instant quote.
             </p>
