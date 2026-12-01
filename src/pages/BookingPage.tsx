@@ -399,7 +399,7 @@ export default function BookingPage() {
         guestsLabel={`${travellersLabel} · ${Math.max(1, nights)} night${Math.max(1, nights) === 1 ? '' : 's'}`}
         mealLabel={mealBasis(hotel) || undefined}
         total={grandTotal}
-        perPerson={grandTotal / guests}
+        perPerson={childrenAges.length === 0 ? grandTotal / guests : undefined}
         inclusions={inclusions}
         selected={hotelId === hotel.id}
         clientName={contact.name}
