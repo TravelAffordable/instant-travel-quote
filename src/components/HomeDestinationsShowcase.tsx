@@ -137,7 +137,7 @@ export function HomeDestinationsShowcase() {
               {slug === 'durban' && (
                 <div className="mt-8 max-w-3xl mx-auto text-center">
                   <p className="text-sm md:text-base text-navy/80 leading-relaxed">
-                    Should you be interested in a deal you saw on shot left that may not appear on the website, or if you are looking to get assistance without searching the website, please send an email to{' '}
+                    Should you be interested in a deal you saw on Shotleft that may not appear on the website, or if you are looking to get assistance without searching the website, please send an email to{' '}
                     <a href="mailto:info@travelaffordable.co.za" className="text-primary font-semibold underline">info@travelaffordable.co.za</a>{' '}
                     or WhatsApp{' '}
                     <a href="https://wa.me/27796813869" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">079 681 3869</a>{' '}
@@ -156,7 +156,7 @@ export function HomeDestinationsShowcase() {
           Shotleft Deals
         </h2>
         <p className="text-sm md:text-base text-foreground/80 text-center mb-6 leading-relaxed">
-          Should you be interested in a deal you saw on shot left that may not appear on the website, or if you are looking to get assistance without searching the website, please send an email to{' '}
+          Should you be interested in a deal you saw on Shotleft that may not appear on the website, or if you are looking to get assistance without searching the website, please send an email to{' '}
           <a href="mailto:info@travelaffordable.co.za" className="text-primary font-semibold underline">info@travelaffordable.co.za</a>{' '}
           or WhatsApp{' '}
           <a href="https://wa.me/27796813869" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">079 681 3869</a>{' '}

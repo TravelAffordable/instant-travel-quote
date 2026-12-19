@@ -10,7 +10,7 @@ export function ShotleftDeals() {
             Shotleft Deals
           </h2>
           <p className="mt-4 text-center text-sm leading-relaxed text-muted-foreground md:text-base">
-            Should you be interested in a deal you saw on shot left that may not appear on the website, or
+            Should you be interested in a deal you saw on Shotleft that may not appear on the website, or
             if you are looking to get assistance without searching the website, please send an email to{' '}
             <a href="mailto:info@travelaffordable.co.za" className="font-semibold text-primary underline">
               info@travelaffordable.co.za
