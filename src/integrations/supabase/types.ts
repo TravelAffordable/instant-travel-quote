@@ -24,6 +24,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           tier: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity: string
           crawled_at?: string | null
@@ -99,6 +101,7 @@ export type Database = {
           hotel_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           destination: string
@@ -127,6 +130,7 @@ export type Database = {
           tier: Database["public"]["Enums"]["price_tier"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           area_id: string
@@ -180,6 +184,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_holder?: string
           account_number?: string
@@ -247,6 +252,7 @@ export type Database = {
           superior_room_notes: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accommodation_total?: number
           adults?: number
@@ -324,6 +330,7 @@ export type Database = {
           weekday_rate: number | null
           weekend_rate: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -363,6 +370,7 @@ export type Database = {
           reason: string | null
           room_type_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -401,6 +409,7 @@ export type Database = {
           room_type_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_rate_weekday: number
           base_rate_weekend: number
@@ -445,6 +454,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity: Database["public"]["Enums"]["room_capacity"]
           created_at?: string
@@ -489,6 +499,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -519,6 +530,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
