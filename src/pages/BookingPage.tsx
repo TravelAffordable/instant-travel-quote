@@ -521,12 +521,28 @@ export default function BookingPage() {
     ) : null;
 
   const helpFormBudget = Number(helpForm.budget.replace(/[^\d]/g, ''));
+  // The lowest complete holiday we can offer for this selection (package + cheapest stay).
+  // Only checked when the trip details are known, so we never reject on a guess.
+  const lowestHolidayPrice = !tripLocked
+    ? 0
+    : oneDay
+      ? packageTotal
+      : cheapestHotel
+        ? holidayPriceFor(cheapestHotel)
+        : 0;
+  const lowestHolidayRounded = Math.round(lowestHolidayPrice / 10) * 10;
+  const helpBudgetTooLow =
+    lowestHolidayRounded > 0 &&
+    Number.isFinite(helpFormBudget) &&
+    helpFormBudget > 0 &&
+    helpFormBudget < lowestHolidayRounded;
   const helpFormIncomplete =
     !helpForm.name.trim() ||
     !/^\S+@\S+\.\S+$/.test(helpForm.email.trim()) ||
     !helpForm.phone.trim() ||
     !Number.isFinite(helpFormBudget) ||
-    helpFormBudget <= 0;
+    helpFormBudget <= 0 ||
+    helpBudgetTooLow;
 
   const submitHelpRequest = async () => {
     if (helpFormIncomplete) return;
@@ -908,7 +924,15 @@ export default function BookingPage() {
                                     placeholder="e.g. R2,000"
                                     value={helpForm.budget}
                                     onChange={(e) => setHelpForm((f) => ({ ...f, budget: e.target.value }))}
+                                    aria-invalid={helpBudgetTooLow}
                                   />
+                                  {helpBudgetTooLow && (
+                                    <p className="text-sm text-destructive">
+                                      That budget is too low for this holiday. The lowest price for your group
+                                      and dates is R{lowestHolidayRounded.toLocaleString('en-ZA')}. Please enter
+                                      R{lowestHolidayRounded.toLocaleString('en-ZA')} or more.
+                                    </p>
+                                  )}
                                 </div>
                                 {!tripLocked && (
                                   <>
