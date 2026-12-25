@@ -168,7 +168,7 @@ async function applyLiveRatesForSelectedDates(
 
 // Internal flat service fee — never displayed to clients
 function calculateServiceFees(adults: number, childrenAges: number[]): number {
-  const totalAdultFees = 400 * adults;
+  const totalAdultFees = getAdultServiceFeeTotal(adults);
   const childFees = calculateChildServiceFeesUtil(adults, childrenAges);
   return totalAdultFees + childFees;
 }
