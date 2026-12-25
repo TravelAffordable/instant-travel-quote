@@ -1,3 +1,4 @@
+import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -61,7 +62,7 @@ const TIER_CONFIG = {
 
 // Internal flat service fee — never displayed to clients
 function calculateServiceFees(adults: number, children: number, childrenAges: number[]): number {
-  const totalAdultFees = 400 * adults;
+const totalAdultFees = getAdultServiceFeeTotal(adults);l
   const childFees = calculateChildServiceFeesUtil(adults, childrenAges);
   return totalAdultFees + childFees;
 }
