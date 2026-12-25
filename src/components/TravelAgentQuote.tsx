@@ -1,3 +1,4 @@
+import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees';    
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -282,8 +283,8 @@ export function TravelAgentQuote() {
 
   // Internal flat adult service fee — never shown to clients
   const calculateServiceFee = (): { adultFees: number; kidsFees: number; totalFees: number } => {
-    const adultFees = adults * 600;
-    const kidsFees = calculateChildServiceFeesUtil(adults, childrenAges);
+    github.com/TravelAffordable/instant-travel-quote/edit/main/src/components/TravelAgentQuote.tsx
+     kidsFees = calculateChildServiceFeesUtil(adults, childrenAges);
     return { adultFees, kidsFees, totalFees: adultFees + kidsFees };
   };
 
