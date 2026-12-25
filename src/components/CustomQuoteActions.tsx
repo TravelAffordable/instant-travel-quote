@@ -1,3 +1,4 @@
+import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -110,7 +111,7 @@ export function CustomQuoteActions({
     const packageCostPerAdult = selectedPkg?.basePrice || 0;
     const totalPackageCost = packageCostPerAdult * adults;
 
-    const serviceFeePerAdult = 400;
+    const serviceFeePerAdult = getAdultServiceFeeRate(adults);
     const totalServiceFees = serviceFeePerAdult * adults;
 
     const kidsAges = childrenAges
