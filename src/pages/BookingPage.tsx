@@ -187,6 +187,7 @@ export default function BookingPage() {
     kidsAges: '',
   });
   const [helpSending, setHelpSending] = useState(false);
+  const [hotelPref, setHotelPref] = useState<'simple' | 'modern' | null>(null);
   const [helpSent, setHelpSent] = useState(false);
   // Remember the traveller's contact details and budget across destinations/searches.
   useEffect(() => {
