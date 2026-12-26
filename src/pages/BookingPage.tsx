@@ -537,6 +537,24 @@ export default function BookingPage() {
     Number.isFinite(helpFormBudget) &&
     helpFormBudget > 0 &&
     helpFormBudget < lowestHolidayRounded;
+    // Cheapest hotel that counts as "modern, good quality" for this group and dates.
+  const modernHotels = visibleHotels.filter((h) => {
+    const tier = tierMap.get(h.id);
+    if (tier !== 'mid-range' && tier !== 'luxury') return false;
+    const stars = verifiedStars(h);
+    return stars == null || stars >= 3;
+  });
+  const modernLowest =
+    tripLocked && !oneDay && modernHotels.length
+      ? Math.min(...modernHotels.map((h) => holidayPriceFor(h)))
+      : 0;
+  const modernLowestRounded = Math.round(modernLowest / 10) * 10;
+  const modernTooLow =
+    hotelPref === 'modern' &&
+    modernLowestRounded > 0 &&
+    Number.isFinite(helpFormBudget) &&
+    helpFormBudget > 0 &&
+    helpFormBudget < modernLowestRounded;
   const helpFormIncomplete =
     !helpForm.name.trim() ||
     !/^\S+@\S+\.\S+$/.test(helpForm.email.trim()) ||
