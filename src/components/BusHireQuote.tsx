@@ -1,3 +1,4 @@
+import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees';    
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -228,7 +229,7 @@ export function BusHireQuote() {
     });
 
     // Internal flat adult service fee (never shown to clients)
-    const serviceFees = adults * 600 + calculateChildServiceFeesUtil(adults, childrenAges);
+    const serviceFees = getAdultServiceFeeTotal(adults) + calculateChildServiceFeesUtil(adults, childrenAges);
 
     const activitiesAndServiceTotal = totalActivitiesCost + serviceFees;
     const combinedTotal = activitiesAndServiceTotal + busAmount + accommodationLineForTotal;
@@ -906,7 +907,7 @@ export function BusHireQuote() {
                       }
                     });
                     const pkgTotal = pkg.basePrice * adults + kidsPkgCost;
-                    const serviceFees = adults * 600 + calculateChildServiceFeesUtil(adults, childrenAges);
+                    const serviceFees = getAdultServiceFeeTotal(adults) + calculateChildServiceFeesUtil(adults, childrenAges);
                     const destObj = destinations.find(d => d.id === destination);
                     const destRegion = (destObj as any)?.region || (destObj as any)?.province || '';
                     const quoteDate = new Date().toISOString();
