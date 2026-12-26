@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { getPackageImage } from '@/data/packageImages';
 import { getHolidayTeaserPrice, withTeaserAccommodation } from '@/lib/holidayTeaserPricing';
+import { getAdultServiceFeeTotal } from '@/lib/serviceFees';
 
 // Genie destination images
 import vaalRiverImg from '@/assets/destinations/vaal-river.jpg';

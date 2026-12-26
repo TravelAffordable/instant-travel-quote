@@ -555,8 +555,13 @@ export default function BookingPage() {
     Number.isFinite(helpFormBudget) &&
     helpFormBudget > 0 &&
     helpFormBudget < modernLowestRounded;
-      helpBudgetTooLow ||
-    !hotelPref ||
+  const helpFormIncomplete =
+    !helpForm.name.trim() ||
+    !helpForm.email.trim() ||
+    !helpForm.phone.trim() ||
+    !Number.isFinite(helpFormBudget) ||
+    helpFormBudget <= 0 ||
+    helpBudgetTooLow ||
     modernTooLow;
 
   const submitHelpRequest = async () => {
