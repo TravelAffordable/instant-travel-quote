@@ -1,5 +1,6 @@
 // Complete Travel Affordable package and hotel data with pricing
 
+import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees'; 
 import sunCityImage from '@/assets/sun-city.jpeg';
 import { 
   hartiesBudget2SleeperPrimaryImages, 
@@ -2306,7 +2307,7 @@ export function calculateQuote(request: QuoteRequest): QuoteResult | null {
   const childDiscount = 0; // No longer using discount model
   
   // Internal flat adult service fee (never shown to clients)
-  const serviceFeePerAdult = 400;
+  const serviceFeePerAdult = getAdultServiceFeeRate(request.adults);
   const totalServiceFees = serviceFeePerAdult * request.adults;
   
 // Total calculations
