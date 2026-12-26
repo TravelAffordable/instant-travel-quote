@@ -567,6 +567,11 @@ export default function BookingPage() {
     
       
 
+  // A new tour or new dates start a fresh assisted request.
+  useEffect(() => {
+    setHelpSent(false);
+    setHotelPref(null);
+  }, [pkg?.tourCode, checkIn?.getTime?.(), checkOut?.getTime?.(), tourDate?.getTime?.()]);  
   const submitHelpRequest = async () => {
     if (helpFormIncomplete) return;
     setHelpSending(true);
