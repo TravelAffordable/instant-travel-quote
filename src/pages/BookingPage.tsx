@@ -953,6 +953,41 @@ export default function BookingPage() {
                                     </p>
                                   )}
                                 </div>
+                                                {Number.isFinite(helpFormBudget) && helpFormBudget > 0 && !helpBudgetTooLow && (
+                  <div className="space-y-2">
+                    <Label>What kind of hotel would you like?</Label>
+                    <Button
+                      type="button"
+                      variant={hotelPref === 'simple' ? 'default' : 'outline'}
+                      className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                      onClick={() => setHotelPref('simple')}
+                    >
+                      1. I want a simple, clean, low-cost hotel that fits my budget
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={hotelPref === 'modern' ? 'default' : 'outline'}
+                      className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                      onClick={() => setHotelPref('modern')}
+                    >
+                      2. I want a modern, good-quality luxury hotel
+                    </Button>
+                    {modernTooLow && (
+                      <div className="space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+                        <p>
+                          For a modern, good-quality hotel the lowest price for your group and dates is R{modernLowestRounded.toLocaleString('en-ZA')}. Please enter R{modernLowestRounded.toLocaleString('en-ZA')} or more.
+                        </p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setHelpForm((f) => ({ ...f, budget: String(modernLowestRounded) }))}
+                        >
+                          Use R{modernLowestRounded.toLocaleString('en-ZA')}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
                                 {!tripLocked && (
                                   <>
                                 <div className="space-y-1.5">
