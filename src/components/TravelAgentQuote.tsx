@@ -283,8 +283,8 @@ export function TravelAgentQuote() {
 
   // Internal flat adult service fee — never shown to clients
   const calculateServiceFee = (): { adultFees: number; kidsFees: number; totalFees: number } => {
-    const adultFees = getAdultServiceFeeTotal(adults);
-    const kidsFees = calculateChildServiceFeesUtil(adults, childrenAges);
+    github.com/TravelAffordable/instant-travel-quote/edit/main/src/components/TravelAgentQuote.tsx
+     kidsFees = calculateChildServiceFeesUtil(adults, childrenAges);
     return { adultFees, kidsFees, totalFees: adultFees + kidsFees };
   };
 

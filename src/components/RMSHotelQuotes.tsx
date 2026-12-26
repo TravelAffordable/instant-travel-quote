@@ -62,7 +62,7 @@ const TIER_CONFIG = {
 
 // Internal flat service fee — never displayed to clients
 function calculateServiceFees(adults: number, children: number, childrenAges: number[]): number {
-  const totalAdultFees = getAdultServiceFeeTotal(adults);
+const totalAdultFees = getAdultServiceFeeTotal(adults);l
   const childFees = calculateChildServiceFeesUtil(adults, childrenAges);
   return totalAdultFees + childFees;
 }
