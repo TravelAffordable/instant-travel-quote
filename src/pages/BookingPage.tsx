@@ -597,6 +597,7 @@ export default function BookingPage() {
         },
       });
       setHelpSent(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error('Failed to send assisted quote request:', err);
       setHelpSent(true);
