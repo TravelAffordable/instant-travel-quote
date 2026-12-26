@@ -1,4 +1,4 @@
-/**
+import { getAdultServiceFeeTotal, getChildServiceFee } from '@/lib/serviceFees';   /**
  * Travel Affordable — package (experience/activity) pricing per tour code.
  *
  * IMPORTANT: the prices below are the customer-facing package activity prices and
@@ -170,7 +170,7 @@ export function calculatePackagePrice(code: string, travellers: Travellers): Pac
   if (!price) return null;
 
   const adults = Math.max(0, travellers.adults);
-  const adultsTotal = price.adult * adults;
+  const adultsTotal = Math.max(0, price.adult - SERVICE_FEES.adult) * adults + getAdultServiceFeeTotal(adults);
 
   let childrenTotal = 0;
   let childPriceOnRequest = false;
@@ -204,7 +204,7 @@ export function calculatePackagePrice(code: string, travellers: Travellers): Pac
       childPriceOnRequest = true;
       continue;
     }
-    childrenTotal += bandPrice;
+    childrenTotal += Math.max(0, bandPrice - SERVICE_FEES[band]) + getChildServiceFee(age);
   }
 
   return {
