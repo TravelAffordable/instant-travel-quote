@@ -1,3 +1,4 @@
+  import { getAdultServiceFeeRate, getAdultServiceFeeTotal } from '@/lib/serviceFees';   
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -172,7 +173,7 @@ export function AccommodationProviderQuote() {
 
   // Internal flat adult service fee — never shown to clients
   const calculateServiceFee = (): { adultFees: number; kidsFees: number; totalFees: number } => {
-    const adultFees = adults * 400;
+    const adultFees = getAdultServiceFeeTotal(adults);
     const kidsFees = calculateChildServiceFeesUtil(adults, childrenAges);
     return { adultFees, kidsFees, totalFees: adultFees + kidsFees };
   };
