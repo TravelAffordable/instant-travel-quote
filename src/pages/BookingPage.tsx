@@ -961,7 +961,7 @@ export default function BookingPage() {
                   <div className="space-y-2">
                     <Label>What kind of hotel would you like?</Label> 
                                          
-                                                <p className="text-xs text-muted-foreground">DEBUG tripLocked: {String(tripLocked)} · lowest overall R{lowestHolidayRounded} · lowest modern R{modernLowestRounded} · modern hotels: {modernHotels.length} of {visibleHotels.length} · pref: {String(hotelPref)} · budget: {String(helpFormBudget)}</p>            
+                                                <p className="hidden">DEBUG tripLocked: {String(tripLocked)} · lowest overall R{lowestHolidayRounded} · lowest modern R{modernLowestRounded} · modern hotels: {modernHotels.length} of {visibleHotels.length} · pref: {String(hotelPref)} · budget: {String(helpFormBudget)}</p>            
                                         
                     <Button
                       type="button"
