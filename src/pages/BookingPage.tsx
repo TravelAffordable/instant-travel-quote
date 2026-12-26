@@ -956,7 +956,9 @@ export default function BookingPage() {
                                                 {Number.isFinite(helpFormBudget) && helpFormBudget > 0 && !helpBudgetTooLow && (
                   <div className="space-y-2">
                     <Label>What kind of hotel would you like?</Label> 
-                                        <p className="text-xs text-muted-foreground">DEBUG tripLocked: {String(tripLocked)} · lowest overall R{lowestHolidayRounded} · lowest modern R{modernLowestRounded} · modern hotels: {modernHotels.length} of {visibleHotels.length} · cheapest modern: {modernHotels.length ? modernHotels.slice().sort((a, b) => holidayPriceFor(a) - holidayPriceFor(b))[0].name : 'none'}</p>
+                                         
+                                        
+                                        
                     <Button
                       type="button"
                       variant={hotelPref === 'simple' ? 'default' : 'outline'}
