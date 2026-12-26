@@ -915,6 +915,18 @@ export default function BookingPage() {
                               Thank you — we have your details and one of our consultants will send you a
                               quote shortly.
                             </p>
+                                            ) : !tripLocked ? (
+                  <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm text-foreground">
+                    <p>
+                      To get help with your quote, please go back and enter your travel dates and number of travellers on the packages page first.
+                    </p>
+                    <Button type="button" onClick={() => window.history.back()}>
+                      Go back
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => { window.location.href = '/'; }}>
+                      Choose a destination
+                    </Button>
+                  </div>
                           ) : (
                             <div className="space-y-4 border-t border-border pt-4">
                               <div className="grid gap-4 sm:grid-cols-2">
