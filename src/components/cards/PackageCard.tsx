@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { requireTrip } from '@/lib/tripGate'; import { Link } from 'react-router-dom';
 import { Clock, Check, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { formatCurrency, roundToNearest10 } from '@/lib/utils';
@@ -148,7 +148,8 @@ export function PackageCard({ pkg, destinationSlug, fallbackImage, groupPrice, t
               groupPrice?.status === 'ok' && groupPrice.requestedRooms > 1 ? `&rooms=${groupPrice.requestedRooms}` : ''
             }`}
             className="group flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 px-6 font-bold text-primary-foreground shadow-lg transition-all duration-300 hover:bg-primary/90"
-          >
+         onClick={(e) => { if (!requireTrip()) e.preventDefault(); }}
+            >
             See your amazing options
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
