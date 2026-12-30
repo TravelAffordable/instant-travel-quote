@@ -1438,10 +1438,10 @@ export const hotels: Hotel[] = generateHotels();
 
 // Packages Database - Complete list from Travel Affordable
 export const packages: Package[] = [
-  // ============= VAAL RIVER PACKAGES =============
+  // ============= VAAL RIVER CRUISE AND EMERALD CASINO RESORT PACKAGES =============
   {
     id: 'emer1',
-    name: 'VAAL RIVER CRUISE AND EMERALD WITH AQUADOME, GAME DRIVE, LUNCH CRUISE',
+    name: 'EMER1 - VAAL RIVER CRUISE AND EMERALD CASINO WITH AQUADOME, GUIDED GAME DRIVE, 2 HOUR LUNCH CRUISE WITH DELICIOUS BUFFET, ACCOMMODATION INCLUDED',
     shortName: 'Aquadome & Cruise',
     description: 'Includes Entry to Aquadome Pools and Waterpark, Game drive in safari truck, Animal World, 2 Hour Sunday lunch buffet boat cruise.',
     destination: 'vaal-river',
@@ -1453,7 +1453,7 @@ export const packages: Package[] = [
   },
   {
     id: 'emer2',
-    name: 'VAAL RIVER CRUISE EMERALD CASINO FAMILY FUN GETAWAY WITH AQUADOME, 1 HOUR LEISURE CRUISE, GAME DRIVE AND SUNDAY LUNCH BUFFET',
+    name: 'EMER2 - VAAL RIVER CRUISE EMERALD CASINO FAMILY FUN GETAWAY WITH AQUADOME, 1 HOUR LEISURE CRUISE, GAME DRIVE  SUNDAY LUNCH BUFFET AND ACCOMMODATION',
     shortName: 'Family Fun Getaway',
     description: 'Includes Emerald Casino Resort, Entry to Aquadome Pools and Waterpark, 1 hour leisure cruise, Game drive in safari truck, Sunday lunch buffet and carvery.',
     destination: 'vaal-river',
@@ -1465,7 +1465,7 @@ export const packages: Package[] = [
   },
   {
     id: 'emer3',
-    name: 'VAAL RIVER CRUISE EMERALD LEISURE WITH MASSAGE, GAME DRIVE LUNCH CRUISE',
+    name: 'EMER3 - VAAL RIVER CRUISE EMERALD CASINO LEISURE WITH 60 MINUTE FULL BODY MASSAGE, ANIMAL WORLD ADVENTURE, GUIDED GAME DRIVE 2 HOUR LUNCH CRUISE WITH DELICIOUS BUFFER ACCOMMODATION INCLUDED',
     shortName: 'Leisure & Spa',
     description: 'Includes Emerald Casino Resort, 60 Minute Full Body Massage, Game drive experience, Lunch cruise.',
     destination: 'vaal-river',
