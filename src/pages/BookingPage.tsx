@@ -188,6 +188,8 @@ export default function BookingPage() {
   });
   const [helpSending, setHelpSending] = useState(false);
   const [hotelPref, setHotelPref] = useState<'simple' | 'modern' | null>(null);
+  // Website users choose the kind of hotel they want, just like the assisted quote.
+  const [selfHotelPref, setSelfHotelPref] = useState<'simple' | 'modern' | null>(null);
   const [helpSent, setHelpSent] = useState(false);
   // Remember the traveller's contact details and budget across destinations/searches.
   useEffect(() => {
@@ -340,9 +342,31 @@ export default function BookingPage() {
           .slice(0, 5);
 
 
+  // "Modern, good quality" = mid-range or luxury tier and (when known) 3 stars or more.
+  // Shared by the assisted quote and the website (self-service) budget search.
+  const isModernHotel = (h: (typeof visibleHotels)[number]) => {
+    const tier = tierMap.get(h.id);
+    if (tier !== 'mid-range' && tier !== 'luxury') return false;
+    const stars = verifiedStars(h);
+    return stars == null || stars >= 3;
+  };
+
+  const selfModernHotels = visibleHotels.filter(isModernHotel);
+  const selfModernLowest =
+    !oneDay && selfModernHotels.length ? Math.min(...selfModernHotels.map((h) => holidayPriceFor(h))) : 0;
+  const selfModernLowestRounded = Math.round(selfModernLowest / 10) * 10;
+  const selfModernTooLow =
+    selfHotelPref === 'modern' && budget != null && selfModernLowestRounded > 0 && budget < selfModernLowestRounded;
+
   const query = hotelQuery.trim().toLowerCase();
-  const budgetHotels = budget == null ? [] : matchBudgetHotels(visibleHotels, budget, holidayPriceFor)
-    .filter((h) => !query || h.name.toLowerCase().includes(query));
+  const budgetHotels =
+    budget == null || !selfHotelPref || selfModernTooLow
+      ? []
+      : matchBudgetHotels(
+          selfHotelPref === 'modern' ? selfModernHotels : visibleHotels,
+          budget,
+          holidayPriceFor,
+        ).filter((h) => !query || h.name.toLowerCase().includes(query));
   const shownBudgetHotels = budgetHotels.slice(0, budgetVisibleCount);
   const nameValid = bookingNameSchema.safeParse(contact.name).success;
   const whatsAppValid = bookingWhatsAppSchema.safeParse(contact.phone).success;
@@ -538,12 +562,7 @@ export default function BookingPage() {
     helpFormBudget > 0 &&
     helpFormBudget < lowestHolidayRounded;
     // Cheapest hotel that counts as "modern, good quality" for this group and dates.
-  const modernHotels = visibleHotels.filter((h) => {
-    const tier = tierMap.get(h.id);
-    if (tier !== 'mid-range' && tier !== 'luxury') return false;
-    const stars = verifiedStars(h);
-    return stars == null || stars >= 3;
-  });
+  const modernHotels = visibleHotels.filter(isModernHotel);
   const modernLowest =
     tripLocked && !oneDay && modernHotels.length
       ? Math.min(...modernHotels.map((h) => holidayPriceFor(h)))
@@ -571,6 +590,7 @@ export default function BookingPage() {
   useEffect(() => {
     setHelpSent(false);
     setHotelPref(null);
+    setSelfHotelPref(null);
   }, [pkg?.tourCode, checkIn?.getTime?.(), checkOut?.getTime?.(), tourDate?.getTime?.()]);  
   const submitHelpRequest = async () => {
     if (helpFormIncomplete) return;
@@ -1346,6 +1366,54 @@ export default function BookingPage() {
                             Showing stays from R{Math.max(0, budget - 1000).toLocaleString('en-ZA')} to R{(budget + 1000).toLocaleString('en-ZA')} for your whole group.
                           </p>
                         )}
+                        {budget != null && (
+                          <div className="space-y-2 border-t border-border pt-4">
+                            <Label>What kind of hotel would you like?</Label>
+                            <Button
+                              type="button"
+                              variant={selfHotelPref === 'simple' ? 'default' : 'outline'}
+                              className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                              onClick={() => { setSelfHotelPref('simple'); setBudgetVisibleCount(HOTEL_BATCH_SIZE); }}
+                            >
+                              1. I want a simple, clean, low-cost hotel that fits my budget
+                            </Button>
+                            <Button
+                              type="button"
+                              variant={selfHotelPref === 'modern' ? 'default' : 'outline'}
+                              className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                              onClick={() => { setSelfHotelPref('modern'); setBudgetVisibleCount(HOTEL_BATCH_SIZE); }}
+                            >
+                              2. I want a modern, good-quality luxury hotel
+                            </Button>
+                            {selfModernTooLow && (
+                              <div className="space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+                                <p>
+                                  For a modern, good-quality hotel the lowest price for your group and dates is R{selfModernLowestRounded.toLocaleString('en-ZA')}. Please enter R{selfModernLowestRounded.toLocaleString('en-ZA')} or more.
+                                </p>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => {
+                                    setBudgetInput(String(selfModernLowestRounded));
+                                    setBudget(selfModernLowestRounded);
+                                    setBudgetError(false);
+                                    setBudgetVisibleCount(HOTEL_BATCH_SIZE);
+                                    setHotelQuery('');
+                                    setHotelId(undefined);
+                                    setQuotesOpen(false);
+                                  }}
+                                >
+                                  Use R{selfModernLowestRounded.toLocaleString('en-ZA')}
+                                </Button>
+                              </div>
+                            )}
+                            {selfHotelPref === 'modern' && !selfModernTooLow && selfModernHotels.length === 0 && (
+                              <p className="text-sm text-muted-foreground">
+                                We don't have a modern, good-quality hotel listed for these dates yet. Choose option 1, or contact us and we'll source one for you.
+                              </p>
+                            )}
+                          </div>
+                        )}
 
                       </CardContent>
                     </Card>
@@ -1361,7 +1429,7 @@ export default function BookingPage() {
                       </div>
                     ) : (
                       <>
-                        {budget != null && (
+                        {budget != null && selfHotelPref && !selfModernTooLow && (
                           <div className="mt-8">
                             <h2 className="font-display text-xl font-bold text-foreground">
                               Stays within your budget
