@@ -1,3 +1,4 @@
+import { excludedTaxMultiplier } from './booking-taxes.ts';
 const CURRENCY_CODE = 'ZAR';
 const SCRAPE_TIMEOUT_MS = 15000;
 
@@ -945,9 +946,13 @@ export function parseRoomOptions(markdown: string, nights: number) {
     const maxPeopleMatch = line.match(/Max\. people:\s*(\d+)/i);
     const requiredRoomsMatch = line.match(/you'll need to select\s+(\d+)\s+of these/i);
 
-    const ratePerNight = parseMoney(rateMatch?.[1]);
-    const totalPrice = parseMoney(totalMatch?.[1]);
-    if (ratePerNight === null || totalPrice === null) continue;
+    const rawRatePerNight = parseMoney(rateMatch?.[1]);
+    const rawTotalPrice = parseMoney(totalMatch?.[1]);
+    if (rawRatePerNight === null || rawTotalPrice === null) continue;
+    // Booking.com may show prices excluding VAT / tourism fee — quote tax-inclusive.
+    const taxMult = excludedTaxMultiplier(line);
+    const ratePerNight = Math.round(rawRatePerNight * taxMult);
+    const totalPrice = Math.round(rawTotalPrice * taxMult);
 
     const requiredRooms = Number(requiredRoomsMatch?.[1] || '1');
     const partyTotalPrice = totalPrice * requiredRooms;

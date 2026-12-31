@@ -6,6 +6,8 @@
  * Same proven approach as premium-live-booking.ts (resolveBookingListingUrl + scrapeMarkdown).
  */
 
+import { excludedTaxMultiplier, isSingleGuestOnly } from './booking-taxes.ts';
+
 const SCRAPE_TIMEOUT_MS = 15_000;
 
 /**
@@ -130,35 +132,40 @@ async function firecrawlScrape(url: string, apiKey: string): Promise<string | nu
  */
 function extractNightlyRate(markdown: string, nights: number): number | null {
   const rates: number[] = [];
+  const keep = (price: number, mult: number) => {
+    const incl = Math.round(price * mult);
+    if (incl >= 200 && incl <= 50_000) rates.push(incl);
+  };
 
-  // Pattern 1: "ZAR X,XXX<br>per night" (Booking.com room table format)
-  const perNightPattern = /(?:ZAR|R)\s*([\d,]+)\s*(?:<br>|\n)\s*per\s*night/gi;
-  let match;
-  while ((match = perNightPattern.exec(markdown)) !== null) {
-    const price = parseFloat(match[1].replace(/,/g, ''));
-    if (price >= 200 && price <= 50_000) rates.push(price);
-  }
+  // Booking.com room tables arrive as one markdown line per rate option, so read
+  // line by line: skip one-guest-only rates and add back excluded VAT/fees.
+  for (const line of markdown.split('\n')) {
+    if (isSingleGuestOnly(line)) continue;
+    const mult = excludedTaxMultiplier(line);
+    let match: RegExpExecArray | null;
 
-  // Pattern 2: "ZAR X,XXX<br>Price" (total price, needs division)
-  const totalPricePattern = /<br>(?:ZAR|R)\s*([\d,]+)<br>Price/gi;
-  while ((match = totalPricePattern.exec(markdown)) !== null) {
-    const total = parseFloat(match[1].replace(/,/g, ''));
-    const perNight = Math.round(total / nights);
-    if (perNight >= 200 && perNight <= 50_000) rates.push(perNight);
-  }
+    // Pattern 1: "ZAR X,XXX<br>per night" (Booking.com room table format)
+    const perNightPattern = /(?:ZAR|R)\s*([\d,]+)\s*(?:<br>)?\s*per\s*night/gi;
+    while ((match = perNightPattern.exec(line)) !== null) {
+      keep(parseFloat(match[1].replace(/,/g, '')), mult);
+    }
 
-  // Pattern 3: "Price for X nights: ZAR Y,YYY"
-  const priceForNightsPattern = /Price\s*(?:for)?\s*(\d+)\s*nights?\s*[:\s]*(?:ZAR|R)\s*([\d,]+)/gi;
-  while ((match = priceForNightsPattern.exec(markdown)) !== null) {
-    const n = parseInt(match[1]);
-    const total = parseFloat(match[2].replace(/,/g, ''));
-    const perNight = Math.round(total / n);
-    if (perNight >= 200 && perNight <= 50_000) rates.push(perNight);
+    // Pattern 2: "ZAR X,XXX<br>Price" (total price, needs division)
+    const totalPricePattern = /<br>(?:ZAR|R)\s*([\d,]+)<br>Price/gi;
+    while ((match = totalPricePattern.exec(line)) !== null) {
+      keep(parseFloat(match[1].replace(/,/g, '')) / nights, mult);
+    }
+
+    // Pattern 3: "Price for X nights: ZAR Y,YYY"
+    const priceForNightsPattern = /Price\s*(?:for)?\s*(\d+)\s*nights?\s*[:\s]*(?:ZAR|R)\s*([\d,]+)/gi;
+    while ((match = priceForNightsPattern.exec(line)) !== null) {
+      keep(parseFloat(match[2].replace(/,/g, '')) / parseInt(match[1]), mult);
+    }
   }
 
   if (rates.length === 0) return null;
 
-  // Return the lowest valid nightly rate (cheapest room option)
+  // Lowest valid tax-inclusive nightly rate (cheapest 2-person room option)
   return Math.min(...rates);
 }
 
