@@ -996,7 +996,7 @@ async function firecrawlRequest(path: string, body: Record<string, unknown>) {
   let response: Response;
 
   try {
-    response = await fetch(`https://api.firecrawl.dev/v1/${path}`, {
+    response = await fetch(`https://api.firecrawl.dev/v2/${path}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -1028,11 +1028,11 @@ export async function resolveBookingListingUrl(hotelKey: HotelKey) {
   const data = await firecrawlRequest('search', {
     query: config.searchQuery,
     country: 'ZA',
-    lang: 'en',
     limit: 5,
   });
 
-  const results = Array.isArray(data?.data) ? data.data : [];
+  // v2 returns { data: { web: [...] } }.
+  const results = Array.isArray(data?.data?.web) ? data.data.web : Array.isArray(data?.data) ? data.data : [];
   const bookingMatch = results.find((result) => {
     const url = typeof result?.url === 'string' ? result.url : '';
     return url.includes('booking.com') && (url.includes('/hotel/') || url.includes('/searchresults'));
@@ -1050,6 +1050,8 @@ export async function scrapeMarkdown(url: string) {
   const data = await firecrawlRequest('scrape', {
     formats: ['markdown'],
     location: { country: 'ZA', languages: ['en'] },
+    // v2 defaults to proxy "auto" when location is set; keep the v1 behaviour.
+    proxy: 'basic',
     onlyMainContent: true,
     url,
     waitFor: 1500,

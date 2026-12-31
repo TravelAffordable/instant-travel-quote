@@ -33,7 +33,7 @@ async function findBookingUrl(
   apiKey: string,
 ): Promise<string | null> {
   try {
-    const response = await fetch('https://api.firecrawl.dev/v1/search', {
+    const response = await fetch('https://api.firecrawl.dev/v2/search', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -42,16 +42,19 @@ async function findBookingUrl(
       body: JSON.stringify({
         query: `site:booking.com "${realName}" ${city}`,
         limit: 5,
-        lang: 'en',
-        country: 'za',
+        country: 'ZA',
       }),
       signal: AbortSignal.timeout(10_000),
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error(`  ✗ Firecrawl search failed [${response.status}]: ${(await response.text()).slice(0, 300)}`);
+      return null;
+    }
 
     const data = await response.json();
-    const results = data?.data ?? data?.results ?? [];
+    // v2 returns { data: { web: [...] } }; keep the older shapes as a fallback.
+    const results = data?.data?.web ?? (Array.isArray(data?.data) ? data.data : null) ?? data?.results ?? [];
 
     // Find the direct hotel listing URL (not search results)
     for (const result of results) {
@@ -88,7 +91,7 @@ function buildDatedUrl(baseUrl: string, checkIn: string, checkOut: string): stri
  */
 async function firecrawlScrape(url: string, apiKey: string): Promise<string | null> {
   try {
-    const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -99,12 +102,15 @@ async function firecrawlScrape(url: string, apiKey: string): Promise<string | nu
         formats: ['markdown'],
         onlyMainContent: true,
         location: { country: 'ZA', languages: ['en'] },
+        // v2 defaults to proxy "auto" when location is set; keep the v1 behaviour.
+        proxy: 'basic',
         waitFor: 1500,
       }),
       signal: AbortSignal.timeout(SCRAPE_TIMEOUT_MS),
     });
 
     if (!response.ok) {
+      console.error(`  ✗ Firecrawl scrape failed [${response.status}]: ${(await response.text()).slice(0, 300)}`);
       if (response.status === 429) {
         await new Promise((r) => setTimeout(r, 3000));
       }

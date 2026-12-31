@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const summary: Record<string, { unique: number; matched: number; entries: number }> = {};
+    const summary: Record<string, { unique: number; matched: number; entries: number; failed: number }> = {};
 
     // Edge functions have a hard wall-clock limit and Firecrawl scraping is slow,
     // so process destinations until the time budget runs out and report the rest.
@@ -66,19 +66,37 @@ Deno.serve(async (req) => {
       // Use Firecrawl SCRAPE (not search) — same proven approach as premium-live-booking
       const rateMap = await processHotelsSequentially(uniqueHotels, apiKey);
 
-      const upserts = hotels.map(h => ({
-        hotel_alias: h.alias,
-        real_hotel_name: h.realName,
-        destination: h.dest,
-        tier: h.tier,
-        capacity: h.cap,
-        crawled_rate: rateMap.get(h.realName) ?? h.refRate,
-        room_type: h.roomType ?? 'Standard Room',
-        includes_breakfast: h.breakfast,
-        crawled_at: new Date().toISOString(),
-        is_available: true,
-        updated_at: new Date().toISOString(),
-      }));
+      // Rows already in the table for this destination, so a failed live read
+      // never overwrites a real earlier rate with the reference rate.
+      const { data: existingRows } = await supabase
+        .from('cached_hotel_rates')
+        .select('hotel_alias, capacity')
+        .eq('destination', dest);
+      const existing = new Set((existingRows ?? []).map((r) => `${r.hotel_alias}|${r.capacity}`));
+
+      const now = new Date().toISOString();
+      let fallbackCount = 0;
+      const upserts = hotels.flatMap(h => {
+        const liveRate = rateMap.get(h.realName);
+        if (liveRate == null) {
+          fallbackCount++;
+          // Keep the last saved rate; only seed brand-new hotels with the reference rate.
+          if (existing.has(`${h.alias}|${h.cap}`)) return [];
+        }
+        return [{
+          hotel_alias: h.alias,
+          real_hotel_name: h.realName,
+          destination: h.dest,
+          tier: h.tier,
+          capacity: h.cap,
+          crawled_rate: liveRate ?? h.refRate,
+          room_type: h.roomType ?? 'Standard Room',
+          includes_breakfast: h.breakfast,
+          crawled_at: now,
+          is_available: true,
+          updated_at: now,
+        }];
+      });
 
       for (let i = 0; i < upserts.length; i += 50) {
         const batch = upserts.slice(i, i + 50);
@@ -95,7 +113,11 @@ Deno.serve(async (req) => {
         unique: uniqueHotels.length,
         matched: rateMap.size,
         entries: upserts.length,
+        failed: fallbackCount,
       };
+      if (uniqueHotels.length > 0 && rateMap.size === 0) {
+        console.error(`ALERT ${dest}: no live rates could be read — check Firecrawl (key, credits, API version).`);
+      }
     }
 
     console.log('Sync complete:', JSON.stringify(summary), 'pending:', pending.join(', '));
